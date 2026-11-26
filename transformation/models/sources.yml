@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    description: "Capa Bronze (Landing/Raw) con datos volcados 1:1 desde los CSVs de Olist"
+    tables:
+      - name: olist_orders_dataset
+        description: "Tabla de órdenes de compra con marcas temporales de entrega y estado"
+      - name: olist_order_items_dataset
+        description: "Líneas de pedido con productos, precios y costos de flete"
+      - name: olist_products_dataset
+        description: "Catálogo de productos con categorías y atributos físicos"
+      - name: olist_customers_dataset
+        description: "Clientes con códigos postales, ciudades y estados federativos"
+      - name: olist_order_payments_dataset
+        description: "Formas de pago, cuotas y montos transaccionados"
+      - name: olist_order_reviews_dataset
+        description: "Reseñas de clientes con puntuaciones del 1 al 5 y comentarios"
+      - name: product_category_name_translation
+        description: "Diccionario de traducción de categorías de portugués a inglés"

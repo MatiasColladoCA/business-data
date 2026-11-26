@@ -1,0 +1,1 @@
+-- SUPERSEDED: Este modelo preliminar de simulación fue reemplazado por models/silver/stg_orders.sql

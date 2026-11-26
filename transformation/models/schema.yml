@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  # -------------------------------------------------------------
+  # CAPA SILVER: STAGING MODELS
+  # -------------------------------------------------------------
+  - name: stg_orders
+    description: "Órdenes de compra curadas con timestamps casteados"
+    columns:
+      - name: order_id
+        description: "Llave primaria de la orden"
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Identificador del cliente asociado"
+        tests:
+          - not_null
+      - name: order_status
+        description: "Estado del pedido"
+        tests:
+          - not_null
+
+  - name: stg_order_items
+    description: "Detalle de líneas de pedido con precios y fletes"
+    columns:
+      - name: order_id
+        description: "Identificador de la orden padre"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: order_item_id
+        description: "Secuencia del ítem dentro del pedido"
+        tests:
+          - not_null
+      - name: price
+        description: "Precio unitario del ítem"
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: "Catálogo de productos estandarizado con traducción de categorías"
+    columns:
+      - name: product_id
+        description: "Llave primaria del producto"
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_customers
+    description: "Registro de clientes con ubicaciones normalizadas"
+    columns:
+      - name: customer_id
+        description: "Llave del cliente por orden"
+        tests:
+          - unique
+          - not_null
+
+  # -------------------------------------------------------------
+  # CAPA GOLD: MARTS DIMENSIONALES
+  # -------------------------------------------------------------
+  - name: fct_sales
+    description: "Tabla de hechos de ventas con métricas logísticas y comerciales"
+    columns:
+      - name: order_id
+        description: "Llave foránea a la orden"
+        tests:
+          - not_null
+      - name: price
+        description: "Monto de venta del ítem"
+        tests:
+          - not_null
+      - name: total_order_value
+        description: "Monto total incluyendo flete"
+        tests:
+          - not_null
+
+  - name: dim_products
+    description: "Dimensión de productos con atributos físicos"
+    columns:
+      - name: product_id
+        description: "Llave primaria del producto"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_customers
+    description: "Dimensión de clientes con ciudad y estado"
+    columns:
+      - name: customer_id
+        description: "Llave primaria del cliente"
+        tests:
+          - unique
+          - not_null

@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  streamlit:
+    build:
+      context: .
+      dockerfile: dashboards/Dockerfile.streamlit
+    container_name: dashboard_streamlit
+    env_file:
+      - .env
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./dashboards:/app/dashboards  # Montamos solo dashboards para hot-reloading sin exponer la raiz del host
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  metabase:
+    image: metabase/metabase:latest
+    container_name: dashboard_metabase
+    ports:
+      - "3000:3000"
+    volumes:
+      - metabase-data:/metabase-data # Para guardar la configuración de tu cuenta y tableros
+    environment:
+      - MB_DB_FILE=/metabase-data/metabase.db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: dashboard_postgres
+    env_file:
+      - .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB:-warehouse_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: data_airflow
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./transformation:/opt/airflow/transformation
+      - ./data:/opt/airflow/data
+      - ./logs:/opt/airflow/logs
+      - ./ingestion:/opt/airflow/ingestion
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - _AIRFLOW_DB_UPGRADE=True
+      - _AIRFLOW_WWW_USER_CREATE=True
+      - _AIRFLOW_WWW_USER_USERNAME=${AIRFLOW_USER:?AIRFLOW_USER must be set}
+      - _AIRFLOW_WWW_USER_PASSWORD=${AIRFLOW_PASSWORD:?AIRFLOW_PASSWORD must be set}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: standalone
+    restart: unless-stopped
+
+volumes:
+  metabase-data:
+  postgres-data:

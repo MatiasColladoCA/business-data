@@ -1,0 +1,1 @@
+-- SUPERSEDED: Este modelo preliminar de simulación fue reemplazado por models/gold/fct_sales.sql

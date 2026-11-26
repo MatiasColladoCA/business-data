@@ -1,0 +1,37 @@
+# Secrets & Private Files
+.env
+private/
+/private/
+AGENTS.md
+portal.html
+
+# Research & Internal Documentation
+research/
+docs/
+
+# Raw Datasets, Test Data & Synthetic Data Generators
+data/
+ingestion/generar_historicos.py
+ingestion/ingesta_diaria.py
+
+# dbt Artifacts
+transformation/target/
+transformation/dbt_packages/
+transformation/logs/
+
+# Databases & Persistent Volumes
+*.db
+*.sqlite
+postgres-data/
+metabase-data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.venv/
+venv/
+
+# Logs
+logs/*
+!logs/.gitkeep

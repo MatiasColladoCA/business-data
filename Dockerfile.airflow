@@ -1,0 +1,9 @@
+FROM apache/airflow:2.8.1
+
+# Instalar dependencias con versiones fijadas para builds reproducibles
+RUN pip install --no-cache-dir \
+    dbt-core==1.7.10 \
+    dbt-postgres==1.7.10 \
+    polars==0.20.15 \
+    python-dotenv==1.0.1 \
+    kagglehub==0.2.1
